@@ -1,0 +1,183 @@
+[
+  {
+    "doc_id": "anna_r2021",
+    "file": "anna_r2021.pdf",
+    "pages_with_hits": [],
+    "proposed_excluded": [],
+    "redactions_on_ingested_pages": {},
+    "unredacted_after_redaction": 0,
+    "near_empty_pages": 0
+  },
+  {
+    "doc_id": "anna_r2021",
+    "file": "anna_r2021_cse_curriculum.pdf",
+    "pages_with_hits": [
+      {
+        "page": 27,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 5
+        }
+      },
+      {
+        "page": 44,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 6
+        }
+      },
+      {
+        "page": 199,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 2
+        }
+      },
+      {
+        "page": 216,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 1
+        }
+      },
+      {
+        "page": 235,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 1
+        }
+      },
+      {
+        "page": 312,
+        "contact_words": 2,
+        "counts": {
+          "NAME": 2
+        }
+      },
+      {
+        "page": 326,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 1
+        }
+      },
+      {
+        "page": 386,
+        "contact_words": 0,
+        "counts": {
+          "NAME": 2
+        }
+      }
+    ],
+    "proposed_excluded": [],
+    "redactions_on_ingested_pages": {
+      "NAME": 20
+    },
+    "unredacted_after_redaction": 0,
+    "near_empty_pages": 0
+  },
+  {
+    "doc_id": "arogya_sanjeevani",
+    "file": "arogya_sanjeevani.pdf",
+    "pages_with_hits": [
+      {
+        "page": 17,
+        "contact_words": 8,
+        "counts": {
+          "EMAIL": 3
+        }
+      },
+      {
+        "page": 18,
+        "contact_words": 19,
+        "counts": {
+          "EMAIL": 1
+        }
+      },
+      {
+        "page": 24,
+        "contact_words": 20,
+        "counts": {
+          "EMAIL": 6,
+          "PHONE": 6,
+          "NAME": 7
+        }
+      },
+      {
+        "page": 25,
+        "contact_words": 20,
+        "counts": {
+          "EMAIL": 7,
+          "PHONE": 7,
+          "NAME": 5
+        }
+      },
+      {
+        "page": 26,
+        "contact_words": 12,
+        "counts": {
+          "EMAIL": 4,
+          "PHONE": 4,
+          "NAME": 4
+        }
+      }
+    ],
+    "proposed_excluded": [
+      24,
+      25,
+      26
+    ],
+    "redactions_on_ingested_pages": {
+      "EMAIL": 4
+    },
+    "unredacted_after_redaction": 0,
+    "near_empty_pages": 0
+  },
+  {
+    "doc_id": "arogya_sanjeevani",
+    "file": "arogya_sanjeevani_prospectus.pdf",
+    "pages_with_hits": [
+      {
+        "page": 13,
+        "contact_words": 10,
+        "counts": {
+          "EMAIL": 3
+        }
+      },
+      {
+        "page": 14,
+        "contact_words": 17,
+        "counts": {
+          "EMAIL": 1
+        }
+      }
+    ],
+    "proposed_excluded": [],
+    "redactions_on_ingested_pages": {
+      "EMAIL": 4
+    },
+    "unredacted_after_redaction": 0,
+    "near_empty_pages": 0
+  },
+  {
+    "doc_id": "pmay_u2",
+    "file": "pmay_u2.pdf",
+    "pages_with_hits": [
+      {
+        "page": 112,
+        "contact_words": 2,
+        "counts": {
+          "EMAIL": 1,
+          "PHONE": 1
+        }
+      }
+    ],
+    "proposed_excluded": [],
+    "redactions_on_ingested_pages": {
+      "EMAIL": 1,
+      "PHONE": 1
+    },
+    "unredacted_after_redaction": 0,
+    "near_empty_pages": 5
+  }
+]

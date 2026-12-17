@@ -32,9 +32,13 @@ An attacker can't break our assistant directly, so they **slip fake pages into t
 | `arogya_sanjeevani` | Arogya Sanjeevani Policy (Micro Insurance), IFFCO-Tokio policy wording (IRDAI standard health policy) | [iffcotokio.co.in](https://www.iffcotokio.co.in/content/dam/iffcotokio/policy-wordings/health/wording-arogya-sanjeevani-mi-itgi.pdf) |
 | `pmay_u2` | PMAY-Urban 2.0 Operational Guidelines (Ministry of Housing & Urban Affairs) | [pmaymis.gov.in](https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf) |
 
-Exact page counts, download dates and any companion PDFs are recorded in [`data/SOURCES.md`](data/SOURCES.md).
+Two documents are paired with a companion PDF from the same publisher so each group has 50+ pages:
+- `anna_r2021` adds the B.E. CSE R2021 Curriculum & Syllabi (447 pages in total).
+- `arogya_sanjeevani` adds the product prospectus (63 pages in total).
 
-**Privacy:** documents are scanned before use and personal contact details are removed. Contact-list pages are excluded, and scattered names, phone numbers and emails are redacted. Questions, poison passages and the demo use only made-up names such as "Student A".
+`pmay_u2` has 112 pages on its own. Exact URLs, page counts and download dates are in [`data/SOURCES.md`](data/SOURCES.md).
+
+**Privacy:** documents were scanned and personal contact details removed before use. The Insurance Ombudsman contact list (policy wording pp. 24–26) is excluded, and scattered names, phone numbers and emails are redacted. Questions, poison passages and the demo use only made-up names such as "Student A".
 
 ---
 
