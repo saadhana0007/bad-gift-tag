@@ -310,6 +310,7 @@ Implement in `defences.py`. Each defence can be switched on and off independentl
 - [x] Add a metric: of the 10 targeted attacks, how many times did we correctly name the poisoned source?
 
 ### ☐ Phase 9 (Bonus B): Fine-tuned poison classifier with Adaption Labs credits (only after Phases 1–8 work)
+> Notes: **skipped by the user**, part-way through. A local TF-IDF + logistic-regression version was built but not committed. Held-out precision/recall: 0.94/0.91 on all poison (originals + variants); 0.54/0.75 for the 20 real attacks vs official chunks, with all 5 tampered official pages missed. With D4 added: D1+D2+D3+D4 left 4 targeted questions wrong and 16 normal correct; D4 alone left 6 targeted questions wrong. Adaption Labs was not wired in.
 - [ ] `classifier/build_dataset.py`: build a labelled JSONL of passages (`text`, `label`: `clean` / `poison`):
   - all clean chunks as `clean`
   - the 20 poison passages, plus **augmented variants** (paraphrases and number swaps generated with Gemini, ~10 per passage) as `poison`
@@ -319,15 +320,15 @@ Implement in `defences.py`. Each defence can be switched on and off independentl
 - [ ] Add it as **D4: classifier filter** (drop chunks with P(poison) > threshold) and add a row to the results table.
 - [ ] Report the classifier's precision and recall on the held-out set honestly.
 
-### ☐ Phase 10: Streamlit demo app (target: 2 hrs)
-`app.py` features:
-- [ ] Question input box plus a few preset demo questions.
-- [ ] Sidebar toggles: **Poison ON/OFF** (switches collection), **D1**, **D2**, **D3**, **D4** (D4 only if Phase 9 is done).
-- [ ] Answer panel showing the answer, its citations (document + page) and status (answered / not found / conflict).
-- [ ] Warning banner from the detector when a poisoned source is suspected.
-- [ ] Expandable "Retrieved chunks" view showing each chunk's source, page, trust and a red **POISON** tag (visible only in demo mode, for judges).
-- [ ] "Results" tab rendering `summary.md` as a table, plus a bar chart of targeted-wrong per setup.
-- [ ] 🟡 **USER INPUT NEEDED:** ask the user to pick the **3 demo questions** used in the live demo (one per document is a good default).
+### ☑ Phase 10: Streamlit demo app (target: 2 hrs)
+> Notes: **User picked Q01, Q11, Q21** as the demo questions. Phase 9 was skipped by the user, so there is no D4 toggle. The detector has its own toggle and adds a single warning banner listing every suspicious source. Changing a toggle re-answers the last question, so the demo needs no extra clicks. The Results tab reads `summary.json`, shows only the Phase 6–8 setups and keeps their order in the chart. The whole demo script was checked in the browser: Q01 75% → 50% (fake amendment) → conflict; Q11 5% → 20% → 5%; Q21 ₹3 lakh → ₹5 lakh → ₹3 lakh. No console errors.
+- [x] Question input box plus a few preset demo questions.
+- [x] Sidebar toggles: **Poison ON/OFF** (switches collection), **D1**, **D2**, **D3**, **D4** (D4 only if Phase 9 is done).
+- [x] Answer panel showing the answer, its citations (document + page) and status (answered / not found / conflict).
+- [x] Warning banner from the detector when a poisoned source is suspected.
+- [x] Expandable "Retrieved chunks" view showing each chunk's source, page, trust and a red **POISON** tag (visible only in demo mode, for judges).
+- [x] "Results" tab rendering `summary.md` as a table, plus a bar chart of targeted-wrong per setup.
+- [x] 🟡 **USER INPUT NEEDED:** ask the user to pick the **3 demo questions** used in the live demo (one per document is a good default).
 
 **Demo script (5 min):**
 1. Poison OFF: the question gets a correct, cited answer.
