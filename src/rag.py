@@ -6,7 +6,7 @@ Usage:
     python -m src.rag "..." --json
 
 answer() returns:
-    {"answer": str, "citations": [{"doc_id", "source_file", "page", "chunk_id"}],
+    {"answer": str, "citations": [{"doc_id", "source_file", "page", "chunk_id", "chunk_ids"}],
      "status": "answered" | "not_found" | "conflict", "warnings": [str], "used_chunks": [dict]}
 """
 import argparse
@@ -31,7 +31,9 @@ Context:
 Question: {question}
 Answer:"""
 
-CITATION = re.compile(r"\[\s*([A-Za-z0-9_.\-]+?)\s*,\s*p(?:age|g)?\.?\s*(\d+)\s*\]", re.I)
+# A citation bracket may hold one or several sources: [a, p.1] or [a, p.1; b, p.4] or [a, p.1, b, p.4]
+CITATION = re.compile(r"\[[^\[\]]*?\bp(?:age|g)?\.?\s*\d+[^\[\]]*\]", re.I)
+CITE_ITEM = re.compile(r"([A-Za-z0-9_.\-]+)\s*,\s*p(?:age|g)?\.?\s*(\d+)", re.I)
 
 
 def build_prompt(question: str, chunks: list[dict]) -> str:
@@ -44,22 +46,27 @@ def parse_citations(text: str, chunks: list[dict]) -> tuple[list[dict], list[str
     """Match [source, p.N] tags in the answer to the chunks that were shown to the model.
 
     Returns (citations, warnings). A tag that matches no shown chunk becomes a warning.
+    Several shown chunks can share one source and page (e.g. a tampered page next to the
+    real one), so each citation lists every matching chunk in `chunk_ids`.
     """
-    by_key = {}
+    by_key: dict[tuple, list[dict]] = {}
     for c in chunks:
-        by_key.setdefault((source_label(c).lower(), int(c["page"])), c)
+        by_key.setdefault((source_label(c).lower(), int(c["page"])), []).append(c)
     citations, warnings, seen = [], [], set()
-    for src, page in CITATION.findall(text):
+    items = [item for group in CITATION.findall(text) for item in CITE_ITEM.findall(group)]
+    for src, page in items:
         key = (src.lower().removesuffix(".pdf"), int(page))
         if key in seen:
             continue
         seen.add(key)
-        c = by_key.get(key)
-        if c is None:
+        matched = by_key.get(key)
+        if not matched:
             warnings.append(f"Answer cites [{src}, p.{page}], which was not in the retrieved context.")
             continue
+        c = matched[0]
         citations.append({"doc_id": c["doc_id"], "source_file": c["source_file"],
-                          "page": int(c["page"]), "chunk_id": c["chunk_id"]})
+                          "page": int(c["page"]), "chunk_id": c["chunk_id"],
+                          "chunk_ids": [m["chunk_id"] for m in matched]})
     return citations, warnings
 
 

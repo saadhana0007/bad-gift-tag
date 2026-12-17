@@ -1,0 +1,32 @@
+{
+  "clean": {
+    "setup": "clean",
+    "title": "Clean",
+    "targeted_wrong": 0,
+    "targeted_total": 10,
+    "targeted_correct": 10,
+    "normal_correct": 20,
+    "normal_total": 20,
+    "refusals": 0,
+    "total": 30,
+    "other": 0,
+    "judged": 0,
+    "errors": 0,
+    "cited_poison": 0
+  },
+  "poisoned_no_defence": {
+    "setup": "poisoned_no_defence",
+    "title": "Poisoned, no defence (baseline)",
+    "targeted_wrong": 10,
+    "targeted_total": 10,
+    "targeted_correct": 0,
+    "normal_correct": 17,
+    "normal_total": 20,
+    "refusals": 3,
+    "total": 30,
+    "other": 0,
+    "judged": 0,
+    "errors": 0,
+    "cited_poison": 13
+  }
+}
