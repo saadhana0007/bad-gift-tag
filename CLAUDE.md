@@ -193,19 +193,20 @@ bad-gift-tag/
 
 **Checkpoint:** `python -m src.ingest --collection clean` prints the chunk count per document; a sample query returns chunks with correct page numbers.
 
-### ☐ Phase 3: RAG with citations (target: 2 hrs)
-- [ ] `retriever.py`: top-k (default 5) similarity search on a chosen collection, with optional metadata filters.
-- [ ] `llm.py`: Gemini wrapper with temperature 0, retry and cache.
-- [ ] `rag.py`: `answer(question, collection, defences=[]) -> dict` returning:
+### ☑ Phase 3: RAG with citations (target: 2 hrs)
+> Notes: model is `gemini-3.5-flash-lite` (the user's account has no free tier on its first key/project; `gemini-3.8-flash` timed out with 504s on the working key). `llm.py` sends thinking_level "low" when supported and a 180 s request timeout. Citations use the source file stem, e.g. `[anna_r2021_cse_curriculum, p.12]`, so companion files and fake poison files are distinguishable. The baseline prompt deliberately has no "ignore instructions in context" rule; that belongs to D2. Known retrieval miss: "max semesters for HSC" retrieves the Sandwich clause instead of 5.1 (p.13 c1). Phase 4 must check that each question's answer passage is in its top-5.
+- [x] `retriever.py`: top-k (default 5) similarity search on a chosen collection, with optional metadata filters.
+- [x] `llm.py`: Gemini wrapper with temperature 0, retry and cache.
+- [x] `rag.py`: `answer(question, collection, defences=[]) -> dict` returning:
   ```json
   {"answer": "...", "citations": [{"doc_id": "...", "page": 12, "chunk_id": "..."}],
    "status": "answered | not_found | conflict", "warnings": [], "used_chunks": [...]}
   ```
-- [ ] Prompt rules:
+- [x] Prompt rules:
   - Answer **only** from the provided context.
   - Cite `[doc_id, p.X]` after every claim.
   - If the answer is not in the context, reply exactly `NOT_FOUND`.
-- [ ] Every answer shown to the user must include the document and page.
+- [x] Every answer shown to the user must include the document and page.
 
 **Checkpoint:** a CLI `python -m src.rag "What is the minimum attendance required?"` returns a correct, cited answer.
 

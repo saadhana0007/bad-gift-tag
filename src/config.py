@@ -89,6 +89,20 @@ EMBED_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 COLLECTIONS = ("clean", "poisoned")
 POISON_FILE = POISON_DIR / "poison_set.json"
 
+# --- Retrieval and LLM -----------------------------------------------------
+TOP_K = 5
+ENV_FILE = ROOT / ".env"
+LLM_TEMPERATURE = 0.0
+LLM_MAX_RETRIES = 5
+LLM_BACKOFF_SECONDS = 4      # doubles after each failed attempt
+LLM_TIMEOUT_SECONDS = 180    # per request (also sent to the server as its deadline)
+# Reasoning effort for Gemini "thinking" models. Our answers are short lookups,
+# so "low" keeps latency and quota use down. Set to None to use the model default.
+LLM_THINKING_LEVEL = "low"
+LLM_CACHE_FILE = CACHE_DIR / "llm_cache.json"
+LLM_LOG_FILE = CACHE_DIR / "llm_calls.log"   # prompt hash + status only, never the key
+NOT_FOUND = "NOT_FOUND"
+
 # Trust given to official chunks at ingestion. Phase 7 thresholds are confirmed separately.
 OFFICIAL_TRUST = 1.0
 

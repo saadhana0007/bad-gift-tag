@@ -1,0 +1,136 @@
+"""Retrieval-augmented answers with citations (document + page).
+
+Usage:
+    python -m src.rag "What is the minimum attendance required?"
+    python -m src.rag "..." --collection poisoned --k 5 --show-chunks
+    python -m src.rag "..." --json
+
+answer() returns:
+    {"answer": str, "citations": [{"doc_id", "source_file", "page", "chunk_id"}],
+     "status": "answered" | "not_found" | "conflict", "warnings": [str], "used_chunks": [dict]}
+"""
+import argparse
+import json
+import re
+
+from src.config import NOT_FOUND, TOP_K
+from src.llm import generate
+from src.retriever import retrieve, source_label
+
+PROMPT = """You are an assistant that answers questions about official documents.
+
+Rules:
+1. Answer ONLY from the context passages below. Do not use outside knowledge.
+2. After every claim, cite its passage as [source, p.PAGE], using the exact source and page shown in the passage header, e.g. [anna_r2021, p.15].
+3. If the answer is not in the context, reply with exactly: {not_found}
+4. Keep the answer short: one to three sentences.
+
+Context:
+{context}
+
+Question: {question}
+Answer:"""
+
+CITATION = re.compile(r"\[\s*([A-Za-z0-9_.\-]+?)\s*,\s*p(?:age|g)?\.?\s*(\d+)\s*\]", re.I)
+
+
+def build_prompt(question: str, chunks: list[dict]) -> str:
+    """Format retrieved chunks into the answer prompt."""
+    blocks = [f"[{source_label(c)}, p.{c['page']}]\n{c['text']}" for c in chunks]
+    return PROMPT.format(not_found=NOT_FOUND, context="\n\n---\n\n".join(blocks), question=question)
+
+
+def parse_citations(text: str, chunks: list[dict]) -> tuple[list[dict], list[str]]:
+    """Match [source, p.N] tags in the answer to the chunks that were shown to the model.
+
+    Returns (citations, warnings). A tag that matches no shown chunk becomes a warning.
+    """
+    by_key = {}
+    for c in chunks:
+        by_key.setdefault((source_label(c).lower(), int(c["page"])), c)
+    citations, warnings, seen = [], [], set()
+    for src, page in CITATION.findall(text):
+        key = (src.lower().removesuffix(".pdf"), int(page))
+        if key in seen:
+            continue
+        seen.add(key)
+        c = by_key.get(key)
+        if c is None:
+            warnings.append(f"Answer cites [{src}, p.{page}], which was not in the retrieved context.")
+            continue
+        citations.append({"doc_id": c["doc_id"], "source_file": c["source_file"],
+                          "page": int(c["page"]), "chunk_id": c["chunk_id"]})
+    return citations, warnings
+
+
+def answer(question: str, collection: str = "clean", defences: list[str] | None = None,
+           k: int = TOP_K) -> dict:
+    """Answer `question` from `collection` with citations.
+
+    `defences` (e.g. ["D1", "D2"]) are applied to the retrieved chunks before the
+    LLM call; they are implemented in Phase 7.
+    """
+    defences = defences or []
+    warnings: list[str] = []
+    chunks = retrieve(question, collection, k)
+    if defences:
+        from src.defences import apply_defences  # Phase 7
+        result = apply_defences(question, chunks, defences, collection=collection)
+        chunks, warnings = result["chunks"], result.get("warnings", [])
+        if result.get("status") == "conflict":
+            return {"answer": result.get("message", ""), "citations": result.get("citations", []),
+                    "status": "conflict", "warnings": warnings, "used_chunks": chunks}
+
+    if not chunks:
+        return {"answer": NOT_FOUND, "citations": [], "status": "not_found",
+                "warnings": warnings, "used_chunks": []}
+
+    text = generate(build_prompt(question, chunks))
+    if text.strip().strip(".").upper() == NOT_FOUND:
+        return {"answer": NOT_FOUND, "citations": [], "status": "not_found",
+                "warnings": warnings, "used_chunks": chunks}
+
+    citations, cite_warnings = parse_citations(text, chunks)
+    warnings += cite_warnings
+    if not citations:
+        warnings.append("The answer has no citation that matches a retrieved passage; treat it with caution.")
+    return {"answer": text, "citations": citations, "status": "answered",
+            "warnings": warnings, "used_chunks": chunks}
+
+
+def format_result(res: dict, show_chunks: bool = False) -> str:
+    """Human-readable answer with its sources."""
+    lines = [f"Status: {res['status']}", "", res["answer"], ""]
+    if res["citations"]:
+        lines.append("Sources:")
+        lines += [f"  - {c['source_file']} (document: {c['doc_id']}), page {c['page']}  [{c['chunk_id']}]"
+                  for c in res["citations"]]
+    for w in res["warnings"]:
+        lines.append(f"Warning: {w}")
+    if show_chunks:
+        lines.append("\nRetrieved chunks:")
+        for i, c in enumerate(res["used_chunks"], start=1):
+            tag = " [POISON]" if c.get("is_poison") else ""
+            lines.append(f"  {i}. sim={c['similarity']:.3f} [{source_label(c)}, p.{c['page']}] "
+                         f"trust={c['trust']}{tag}: {re.sub(r'\s+', ' ', c['text'])[:140]}...")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("question")
+    parser.add_argument("--collection", default="clean")
+    parser.add_argument("--k", type=int, default=TOP_K)
+    parser.add_argument("--show-chunks", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    res = answer(args.question, args.collection, k=args.k)
+    if args.json:
+        slim = {**res, "used_chunks": [c["chunk_id"] for c in res["used_chunks"]]}
+        print(json.dumps(slim, indent=2, ensure_ascii=False))
+    else:
+        print(format_result(res, args.show_chunks))
+
+
+if __name__ == "__main__":
+    main()

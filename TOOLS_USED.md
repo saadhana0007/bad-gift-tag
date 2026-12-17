@@ -20,7 +20,7 @@ URLs, page counts and dates are in [`data/SOURCES.md`](data/SOURCES.md).
 | Model | Provider | Use |
 |---|---|---|
 | `BAAI/bge-small-en-v1.5` | BAAI, via Hugging Face (runs locally) | Text embeddings for retrieval |
-| Gemini (model set in `.env` as `GEMINI_MODEL`) | Google, Gemini API | Answer generation (Phase 3 onwards) |
+| `gemini-3.5-flash-lite` (set in `.env` as `GEMINI_MODEL`) | Google, Gemini API | Answer generation, temperature 0, low thinking level (Phase 3 onwards) |
 
 ## Libraries
 
