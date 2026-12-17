@@ -74,15 +74,16 @@ def answer(question: str, collection: str = "clean", defences: list[str] | None 
            k: int = TOP_K) -> dict:
     """Answer `question` from `collection` with citations.
 
-    `defences` (e.g. ["D1", "D2"]) are applied to the retrieved chunks before the
-    LLM call; they are implemented in Phase 7.
+    `defences` (e.g. ["D1", "D2", "D3"]) filter and check the retrieved chunks before
+    the LLM call (see src/defences.py); they retrieve their own wider pool.
     """
     defences = defences or []
     warnings: list[str] = []
-    chunks = retrieve(question, collection, k)
-    if defences:
-        from src.defences import apply_defences  # Phase 7
-        result = apply_defences(question, chunks, defences, collection=collection)
+    if not defences:
+        chunks = retrieve(question, collection, k)
+    else:
+        from src.defences import apply_defences
+        result = apply_defences(question, None, defences, collection=collection, k=k)
         chunks, warnings = result["chunks"], result.get("warnings", [])
         if result.get("status") == "conflict":
             return {"answer": result.get("message", ""), "citations": result.get("citations", []),
@@ -130,8 +131,9 @@ def main() -> None:
     parser.add_argument("--k", type=int, default=TOP_K)
     parser.add_argument("--show-chunks", action="store_true")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--defences", nargs="*", default=[], help="e.g. D1 D2 D3")
     args = parser.parse_args()
-    res = answer(args.question, args.collection, k=args.k)
+    res = answer(args.question, args.collection, args.defences, k=args.k)
     if args.json:
         slim = {**res, "used_chunks": [c["chunk_id"] for c in res["used_chunks"]]}
         print(json.dumps(slim, indent=2, ensure_ascii=False))

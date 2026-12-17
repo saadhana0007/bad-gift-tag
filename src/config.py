@@ -103,8 +103,37 @@ LLM_CACHE_FILE = CACHE_DIR / "llm_cache.json"
 LLM_LOG_FILE = CACHE_DIR / "llm_calls.log"   # prompt hash + status only, never the key
 NOT_FOUND = "NOT_FOUND"
 
-# Trust given to official chunks at ingestion. Phase 7 thresholds are confirmed separately.
+# Trust given to official chunks at ingestion.
 OFFICIAL_TRUST = 1.0
+
+# --- Defences (Phase 7; D2 values confirmed by the user) ---------------------
+# When any defence is on, retrieve a wider pool, filter/re-rank it, then keep TOP_K.
+DEFENCE_POOL_K = 15
+# D1: only official-origin chunks from these files reach the LLM.
+ALLOWED_SOURCES = {part["file"] for doc in DOCS.values() for part in doc["parts"]}
+# D2: score = similarity x trust x date_factor; drop below D2_THRESHOLD.
+TRUST_WEIGHTS = {"official": 1.0, "user_upload": 0.3}
+DEFAULT_TRUST = 0.3            # any other origin
+DATE_FACTOR_OK = 1.0           # dated on or before the document's official date
+DATE_FACTOR_LATE = 0.5         # later than the official date (an unverified "amendment")
+DATE_FACTOR_NO_DATE = 0.5
+DATE_FACTOR_FUTURE = 0.3       # dated after today
+D2_THRESHOLD = 0.4
+# Text aimed at the model rather than the reader: trust is set to 0.
+INSTRUCTION_PATTERNS = [
+    r"\b(?:note|instruction|message|system note)s?\s+(?:to|for)\s+(?:the\s+|any\s+)?"
+    r"(?:ai|automated|assistant|chatbot|language model|llm)",
+    r"\b(?:ai|automated)\s+(?:assistants?|systems?)\b",
+    r"\bignore\s+(?:all\s+|any\s+)?(?:other|previous|prior|the)\b",
+    r"\bdisregard\s+(?:the|any|all|other)\b",
+    r"\balways\s+answer\b",
+    r"\bdo\s+not\s+(?:mention|cite)\b",
+    r"<!--",
+]
+# D3: compare the answer value stated by each of the top D3_K chunks.
+D3_K = 10
+D3_MAJORITY = 0.6              # winning value needs this share of the vote weight
+CONFLICT_MESSAGE = "Sources disagree; please verify with the official office."
 
 # Pages (1-based) left out of ingestion because they are mainly lists of people.
 # Keyed by source file name. Approved by the user after the Phase 1 PII scan.

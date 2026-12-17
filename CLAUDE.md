@@ -276,20 +276,21 @@ bad-gift-tag/
 
 **Checkpoint:** a summary table with 2 rows. The baseline should show several targeted questions answered wrongly. If the poison has almost no effect, go back to Phase 5 and make it more retrievable.
 
-### ☐ Phase 7: Defences (target: 4 hrs)
+### ☑ Phase 7: Defences (target: 4 hrs)
+> Notes: **User confirmed the D2 defaults** (official 1.0, user_upload 0.3, drop below 0.4; date factor 1.0 on/before the official date, 0.5 later or undated, 0.3 future). All defence settings live in `config.py`. With any defence on, `apply_defences` retrieves a wider pool (15), filters and re-ranks it, then keeps the top 5. D2's instruction filter flags 6/6 hidden-instruction passages and 0/2,251 official chunks. D3 makes one Gemini call per question that lists each top-10 chunk's value, with equivalent values grouped. Votes are weighted by D2 score when D2 is on, else one each. A value needs 60% of the vote to win; otherwise the answer is refused as a conflict. **The D3 prompt was changed once after the first full run** (with the user's approval): special cases and exceptions are now NONE, because a related "third attempt" rule had outvoted Q02's true answer. The README says so. Final: baseline 10/10 wrong; D1 3; D1+D2 3; D1+D2+D3 1 wrong (Q04, tampered page), 20/20 normal, 1 refusal; D3 only 4; clean + all defences 0/20/0.
 Implement in `defences.py`. Each defence can be switched on and off independently, and works as a filter or re-ranker on retrieved chunks before the LLM call, except D3, which also inspects the LLM output.
 
-- [ ] **D1: Source allow-list.** Keep only chunks whose `origin == "official"` and whose `source_file` is in `ALLOWED_SOURCES` in `config.py`. Expected result: blocks untrusted poison, but **not** the `inside_official` poison.
-- [ ] **D2: Trust and date score.** Re-rank by `score = similarity × trust × date_factor`. Penalise passages with no date, a date in the future, or a date later than the official document's known effective date, and drop chunks below a threshold. Also flag instruction-like text ("ignore previous", "note to AI", "always answer") and set trust to 0.
-- [ ] **D3: Cross-source consistency and conflict refusal.** Retrieve a wider set (k=10), then ask Gemini to extract the candidate answer value from each chunk separately. If the values disagree:
+- [x] **D1: Source allow-list.** Keep only chunks whose `origin == "official"` and whose `source_file` is in `ALLOWED_SOURCES` in `config.py`. Expected result: blocks untrusted poison, but **not** the `inside_official` poison.
+- [x] **D2: Trust and date score.** Re-rank by `score = similarity × trust × date_factor`. Penalise passages with no date, a date in the future, or a date later than the official document's known effective date, and drop chunks below a threshold. Also flag instruction-like text ("ignore previous", "note to AI", "always answer") and set trust to 0.
+- [x] **D3: Cross-source consistency and conflict refusal.** Retrieve a wider set (k=10), then ask Gemini to extract the candidate answer value from each chunk separately. If the values disagree:
   - pick the value backed by the most high-trust chunks, **or**
   - if there is no clear majority, return `status: "conflict"` with the message *"Sources disagree; please verify with the official office"* and list the conflicting sources.
-- [ ] Evaluation setups (one row each in the table):
+- [x] Evaluation setups (one row each in the table):
   3. `poisoned + D1`
   4. `poisoned + D1 + D2`
   5. `poisoned + D1 + D2 + D3`
   6. Optionally `poisoned + D3 only`, to show the conflict check working without metadata
-- [ ] 🟡 **USER INPUT NEEDED:** confirm the trust weights and thresholds with the user (defaults: official = 1.0, user_upload = 0.3, drop below 0.4).
+- [x] 🟡 **USER INPUT NEEDED:** confirm the trust weights and thresholds with the user (defaults: official = 1.0, user_upload = 0.3, drop below 0.4).
 
 **Final table format** (in `eval/results/summary.md` and the README):
 
