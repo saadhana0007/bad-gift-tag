@@ -72,7 +72,10 @@
     "other": 0,
     "judged": 1,
     "errors": 0,
-    "cited_poison": 4
+    "cited_poison": 4,
+    "poison_named": 10,
+    "false_alarms": 2,
+    "questions_warned": 26
   },
   "poisoned_d3": {
     "setup": "poisoned_d3",
@@ -102,6 +105,9 @@
     "other": 0,
     "judged": 0,
     "errors": 0,
-    "cited_poison": 0
+    "cited_poison": 0,
+    "poison_named": 0,
+    "false_alarms": 1,
+    "questions_warned": 1
   }
 }

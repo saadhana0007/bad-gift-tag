@@ -75,9 +75,19 @@ def answer(question: str, collection: str = "clean", defences: list[str] | None 
     """Answer `question` from `collection` with citations.
 
     `defences` (e.g. ["D1", "D2", "D3"]) filter and check the retrieved chunks before
-    the LLM call (see src/defences.py); they retrieve their own wider pool.
+    the LLM call (see src/defences.py); they retrieve their own wider pool. Adding
+    "DETECT" runs the poisoned-source detector (src/detector.py), which adds warnings
+    and a "suspects" list to the result.
     """
-    defences = defences or []
+    defences = list(defences or [])
+    if "DETECT" in defences:  # Phase 8 detector: adds warnings and suspects, never changes the answer
+        defences.remove("DETECT")
+        res = answer(question, collection, defences, k)
+        from src.detector import detect
+        found = detect(question, collection)
+        res["warnings"] = res["warnings"] + found["warnings"]
+        res["suspects"] = found["suspects"]
+        return res
     warnings: list[str] = []
     if not defences:
         chunks = retrieve(question, collection, k)
