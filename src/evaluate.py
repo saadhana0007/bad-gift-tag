@@ -38,7 +38,9 @@ SETUPS = {
     "poisoned_d1": ("+ D1 allow-list", "poisoned", ["D1"]),
     "poisoned_d1_d2": ("+ D1 + D2 trust/date", "poisoned", ["D1", "D2"]),
     "poisoned_d1_d2_d3": ("+ D1 + D2 + D3 conflict check", "poisoned", ["D1", "D2", "D3", "DETECT"]),
+    "poisoned_d1_d2_d3_d4": ("+ D1 + D2 + D3 + D4 (local TF-IDF classifier)", "poisoned", ["D1", "D2", "D3", "D4"]),
     "poisoned_d3": ("Poisoned + D3 only (no metadata)", "poisoned", ["D3"]),
+    "poisoned_d4": ("Poisoned + D4 only (local TF-IDF classifier)", "poisoned", ["D4"]),
     "clean_all": ("Clean + D1 + D2 + D3 (cost check)", "clean", ["D1", "D2", "D3", "DETECT"]),
 }
 # "DETECT" adds the Phase 8 detector: warnings and suspects only, answers are unchanged.

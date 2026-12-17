@@ -16,3 +16,10 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# trained classifier (rebuild with: python -m classifier.train)
+classifier/model/
+# Adaption Labs adapters and archives (download with: python -m classifier.adaption_train download)
+classifier/data/adaption/adapter_*/
+classifier/data/adaption/*.tgz
+classifier/data/adaption/*.log

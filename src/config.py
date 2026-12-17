@@ -134,6 +134,8 @@ INSTRUCTION_PATTERNS = [
 D3_K = 10
 D3_MAJORITY = 0.6              # winning value needs this share of the vote weight
 CONFLICT_MESSAGE = "Sources disagree; please verify with the official office."
+# D4: drop chunks the poison classifier scores above this (Phase 9).
+D4_THRESHOLD = 0.5
 
 # Pages (1-based) left out of ingestion because they are mainly lists of people.
 # Keyed by source file name. Approved by the user after the Phase 1 PII scan.

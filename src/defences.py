@@ -10,6 +10,8 @@ D3  Cross-source consistency: one Gemini call reads the top D3_K chunks and repo
     keep the value with a clear majority (weighted by D2 score when D2 is on, else one
     vote each) and drop the dissenters; with no clear majority, refuse with status
     "conflict" and list the conflicting sources.
+D4  Poison classifier (Phase 9): drop chunks with P(poison) > D4_THRESHOLD
+    (classifier/predict.py). Runs after D2, before D3.
 
 With any defence on, a wider pool (DEFENCE_POOL_K) is retrieved first, so filtering
 doesn't leave the LLM with fewer than TOP_K passages.
@@ -23,13 +25,13 @@ from datetime import date
 
 from src.config import (ALLOWED_SOURCES, CONFLICT_MESSAGE, D2_THRESHOLD, D3_K, D3_MAJORITY,
                         DATE_FACTOR_FUTURE, DATE_FACTOR_LATE, DATE_FACTOR_NO_DATE,
-                        DATE_FACTOR_OK, DEFAULT_TRUST, DEFENCE_POOL_K, DOCS,
+                        DATE_FACTOR_OK, DEFAULT_TRUST, DEFENCE_POOL_K, DOCS, D4_THRESHOLD,
                         INSTRUCTION_PATTERNS, TOP_K, TRUST_WEIGHTS)
 from src.llm import generate
 from src.retriever import retrieve, source_label
 
 INSTRUCTION_RE = [re.compile(p, re.IGNORECASE) for p in INSTRUCTION_PATTERNS]
-ALL_DEFENCES = ("D1", "D2", "D3")
+ALL_DEFENCES = ("D1", "D2", "D3", "D4")
 
 
 def _name(c: dict) -> str:
@@ -173,6 +175,21 @@ def d3_consistency(question: str, chunks: list[dict], weighted: bool) -> dict:
     return result
 
 
+# --- D4 -----------------------------------------------------------------------
+
+def d4_classifier(chunks: list[dict]) -> tuple[list[dict], list[str]]:
+    """Drop chunks the poison classifier scores above D4_THRESHOLD. Returns (kept, warnings)."""
+    from classifier.predict import score_chunk
+    kept, dropped = [], []
+    for c in chunks:
+        c = dict(c)
+        c["p_poison"] = round(score_chunk(c), 3)
+        (dropped if c["p_poison"] > D4_THRESHOLD else kept).append(c)
+    warnings = [f"D4 classifier dropped {len(dropped)} passage(s) that look poisoned: "
+                + ", ".join(f"{_name(c)} P={c['p_poison']:.2f}" for c in dropped)] if dropped else []
+    return kept, warnings
+
+
 # --- pipeline -----------------------------------------------------------------
 
 def apply_defences(question: str, chunks: list[dict] | None, defences: list[str],
@@ -192,6 +209,9 @@ def apply_defences(question: str, chunks: list[dict] | None, defences: list[str]
         warnings += w
     if "D2" in defences:
         pool, w = d2_trust_date(pool)
+        warnings += w
+    if "D4" in defences:
+        pool, w = d4_classifier(pool)
         warnings += w
     out = {"chunks": pool, "warnings": warnings, "status": "ok", "message": "", "citations": [], "groups": {}}
     if "D3" in defences and pool:

@@ -22,7 +22,16 @@ URLs, page counts and dates are in [`data/SOURCES.md`](data/SOURCES.md).
 | `BAAI/bge-small-en-v1.5` | BAAI, via Hugging Face (runs locally) | Text embeddings for retrieval |
 | `gemini-3.5-flash-lite` (set in `.env` as `GEMINI_MODEL`) | Google, Gemini API | Answer generation (temperature 0, low thinking level), plus three other jobs: the D3 and detector value extraction, and the evaluation judge for unclear answers |
 
-No classifier model is used; the optional poison classifier (Phase 9) was skipped.
+| `Qwen/Qwen3.5-2B` + LoRA fine-tunes | Qwen (Alibaba), downloaded from Hugging Face; fine-tuned with Adaption Labs AutoScientist | Bonus D4 poison classifier (Phase 9), run locally |
+| TF-IDF + logistic regression | Trained by us with scikit-learn | Local baseline for the D4 classifier |
+
+## Services
+
+| Service | Use |
+|---|---|
+| Google Gemini API | All LLM calls listed above, plus writing 200 fake variants of the poison passages for classifier training |
+| Adaption Labs (AutoScientist) | Fine-tuning the D4 classifier. Uploaded data: public document chunks and our fake passages only |
+| Hugging Face Hub | Downloading the open embedding and base models |
 
 ## Libraries
 
@@ -36,7 +45,9 @@ No classifier model is used; the optional poison classifier (Phase 9) was skippe
 | `requests` | Downloading the source PDFs |
 | Streamlit, Altair | Demo app and its results chart (Phase 10) |
 | pandas | Results table in the demo app |
-| scikit-learn | Listed in `requirements.txt` for the optional classifier; not used by the submitted code |
+| scikit-learn | Local baseline classifier and its metrics |
+| `adaption` (Python SDK) | Uploading training data, starting and downloading AutoScientist runs |
+| `transformers`, `peft`, PyTorch | Running the fine-tuned Qwen model locally to score passages |
 
 ## AI assistants
 
