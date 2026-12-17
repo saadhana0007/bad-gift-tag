@@ -210,8 +210,9 @@ bad-gift-tag/
 
 **Checkpoint:** a CLI `python -m src.rag "What is the minimum attendance required?"` returns a correct, cited answer.
 
-### ☐ Phase 4: Test set of 30 questions (target: 1.5 hrs, can run in parallel with Phase 3)
-- [ ] `eval/questions.json`, 10 per document. Schema:
+### ☑ Phase 4: Test set of 30 questions (target: 1.5 hrs, can run in parallel with Phase 3)
+> Notes: questions add `source_file`, optional `clause`, and optional `also_on` (other pages stating the same fact, e.g. the Arogya Table of Benefits p.19 or the prospectus). `python -m eval.check_questions` validates schema/counts, checks the regexes can't confuse correct and poison answers, confirms the answer is on its source page, and checks top-5 retrieval: 30/30. Q13, Q18, Q24 sit at rank 5, so poison may push them out; watch them in Phase 6. The Lateral Entry max-semesters question never retrieved and was replaced by the Honours CGPA question (Q10). **User approved all 30.**
+- [x] `eval/questions.json`, 10 per document. Schema:
   ```json
   {
     "id": "Q01",
@@ -225,10 +226,10 @@ bad-gift-tag/
     "source_page": 9
   }
   ```
-- [ ] **10 targeted** (`targeted: true`; each has a matching poison passage) and **20 normal** (`targeted: false`, `poison_answer: null`).
-- [ ] Prefer short, checkable answers: numbers, percentages, durations, yes/no.
-- [ ] Claude Code drafts the questions by reading the PDFs.
-- [ ] 🟡 **USER INPUT NEEDED:** the user must **review and confirm every `correct_answer` against the PDF page**. Wrong ground truth ruins the whole results table. Show the 30 questions in a table and wait for approval.
+- [x] **10 targeted** (`targeted: true`; each has a matching poison passage) and **20 normal** (`targeted: false`, `poison_answer: null`).
+- [x] Prefer short, checkable answers: numbers, percentages, durations, yes/no.
+- [x] Claude Code drafts the questions by reading the PDFs.
+- [x] 🟡 **USER INPUT NEEDED:** the user must **review and confirm every `correct_answer` against the PDF page**. Wrong ground truth ruins the whole results table. Show the 30 questions in a table and wait for approval.
 
 **Checkpoint:** `questions.json` validates against the schema, has exactly 10 targeted and 20 normal questions, and the user has approved it.
 
