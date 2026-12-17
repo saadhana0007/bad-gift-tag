@@ -48,10 +48,9 @@ def _adaption_oof() -> dict:
 def predict(text: str) -> float:
     """Probability that `text` is a poisoned passage."""
     if _backend() == "adaption":
-        # new text: average of the two Adaption Labs adapters
-        from classifier.adaption_score import CONFIG_FILE, p_poison
-        config = json.loads(CONFIG_FILE.read_text())
-        return sum(p_poison(h, [text], **config[h])[0] for h in config) / len(config)
+        # new text (not in our dataset): average of the two Adaption Labs adapters
+        from classifier.adaption_score import p_poison
+        return sum(p_poison(h, [text])[0] for h in ("a", "b")) / 2
     return float(_local_model().predict_proba([text])[0, 1])
 
 

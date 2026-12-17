@@ -11,3 +11,4 @@ scikit-learn>=1.4
 adaption>=0.21
 peft>=0.22
 transformers>=5.0
+zstandard>=0.22

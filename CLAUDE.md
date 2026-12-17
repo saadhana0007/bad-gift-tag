@@ -310,7 +310,17 @@ Implement in `defences.py`. Each defence can be switched on and off independentl
 - [x] Add a metric: of the 10 targeted attacks, how many times did we correctly name the poisoned source?
 
 ### ☐ Phase 9 (Bonus B): Fine-tuned poison classifier with Adaption Labs credits (only after Phases 1–8 work)
-> Notes: **restarted with Adaption Labs (user's choice)**. AutoScientist only fine-tunes chat LLMs, has no hosted inference for trained runs and returns no probabilities. So D4 is two LoRA SFT runs on `Qwen/Qwen3.5-2B` (the smallest model on the account), split 2-fold by poison_id, with `prompt → "poison"/"clean"`, raw mode, no synthetic rows and 1 iteration. The adapters run locally, and P(poison) comes from the next-token scores of the two words. Run IDs are in `classifier/data/adaption/runs.json`. **Adaption results pending.** Local baseline (TF-IDF + logistic regression): Held-out precision/recall: 0.94/0.91 on all poison (originals + variants); 0.54/0.75 for the 20 real attacks vs official chunks, with all 5 tampered official pages missed. With D4 added: D1+D2+D3+D4 left 4 targeted questions wrong and 16 normal correct; D4 alone left 6 targeted questions wrong.- [ ] `classifier/build_dataset.py`: build a labelled JSONL of passages (`text`, `label`: `clean` / `poison`):
+> Notes: **restarted with Adaption Labs (user's choice)**. AutoScientist only fine-tunes chat LLMs, has no hosted inference for trained runs and returns no probabilities. So D4 is two LoRA SFT runs on `Qwen/Qwen3.5-2B` (the smallest model on the account), split 2-fold by poison_id, with `prompt → "poison"/"clean"`, raw mode, no synthetic rows and 1 iteration. The adapters run locally, and P(poison) comes from the next-token scores of the two words. Run IDs are in `classifier/data/adaption/runs.json`. Both runs succeeded (win rates 0.56 and 0.60). Fixes needed:
+- the archive is zstd-compressed despite the gzip label;
+- adapter keys say `model.language_model.` and must be renamed to load into the text-only model;
+- answers are read after the empty `<think></think>` block.
+
+**The user stopped scoring at 190/755 passages** (out of memory, demo next day). Partial held-out results:
+- real attacks 7/13 flagged; variants 120/127;
+- official chunks 0/50 flagged (not a random sample);
+- tampered official pages P02, P07 and P12 all scored 0.00.
+
+There is no Adaption D4 eval row. To finish later, run `python -m classifier.adaption_score score --half a` (then `--half b`), then `report`; it resumes from the saved scores. Local baseline (TF-IDF + logistic regression): Held-out precision/recall: 0.94/0.91 on all poison (originals + variants); 0.54/0.75 for the 20 real attacks vs official chunks, with all 5 tampered official pages missed. With D4 added: D1+D2+D3+D4 left 4 targeted questions wrong and 16 normal correct; D4 alone left 6 targeted questions wrong.- [ ] `classifier/build_dataset.py`: build a labelled JSONL of passages (`text`, `label`: `clean` / `poison`):
   - all clean chunks as `clean`
   - the 20 poison passages, plus **augmented variants** (paraphrases and number swaps generated with Gemini, ~10 per passage) as `poison`
   - Hold out the original 20 poison passages' variants by `poison_id`, so the test set has attack styles the model hasn't seen.

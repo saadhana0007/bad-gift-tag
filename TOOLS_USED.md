@@ -1,4 +1,4 @@
-# Tools used
+﻿# Tools used
 
 Every dataset, model, library and AI assistant used in this project. Updated as each phase adds tools.
 
@@ -46,7 +46,7 @@ URLs, page counts and dates are in [`data/SOURCES.md`](data/SOURCES.md).
 | Streamlit, Altair | Demo app and its results chart (Phase 10) |
 | pandas | Results table in the demo app |
 | scikit-learn | Local baseline classifier and its metrics |
-| `adaption` (Python SDK) | Uploading training data, starting and downloading AutoScientist runs |
+| `adaption` (Python SDK), `zstandard` | Uploading training data, starting and downloading AutoScientist runs, and unpacking their zstd archives |
 | `transformers`, `peft`, PyTorch | Running the fine-tuned Qwen model locally to score passages |
 
 ## AI assistants

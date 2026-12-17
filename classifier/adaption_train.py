@@ -136,8 +136,16 @@ def download() -> None:
         with client.autoscientist.with_streaming_response.download(s["run_id"]) as resp:
             resp.stream_to_file(tgz)
         dest.mkdir(exist_ok=True)
-        with tarfile.open(tgz) as tar:
-            tar.extractall(dest, filter="data")
+        with open(tgz, "rb") as f:
+            zstd = f.read(4) == b"\x28\xb5\x2f\xfd"  # served as "gzip" but actually zstd-compressed
+        if zstd:
+            import zstandard
+            with open(tgz, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as reader, \
+                    tarfile.open(fileobj=reader, mode="r|") as tar:
+                tar.extractall(dest, filter="data")
+        else:
+            with tarfile.open(tgz) as tar:
+                tar.extractall(dest, filter="data")
         print(f"[{h}] adapter files: {sorted(p.name for p in dest.rglob('*') if p.is_file())}")
 
 
