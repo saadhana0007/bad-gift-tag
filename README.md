@@ -52,12 +52,14 @@ flowchart LR
     D --> E[(ChromaDB<br/>clean / poisoned)]
     Q[User question] --> R[Retriever top-k]
     E --> R
-    R --> F{Defences<br/>D1 · D2 · D3 · D4}
+    R --> F{Defences<br/>D1 · D2 · D3}
     F --> G[Gemini LLM]
-    G --> H[Answer + citations<br/>+ poison warnings]
+    G --> H[Answer + citations]
+    R --> X[Detector]
+    X --> W[Poison warnings]
 ```
 
-Each chunk keeps its `doc_id`, `page`, `origin`, `trust`, `date` and `is_poison`, so every answer can cite `[doc_id, p.X]` and defences can reason about where a passage came from.
+Each chunk keeps its `doc_id`, `page`, `origin`, `trust`, `date` and `is_poison`. This lets every answer cite `[file, p.X]`, and lets the defences reason about where a passage came from. The full diagram and module list are in [`docs/architecture.md`](docs/architecture.md). A one-page overview is in [`docs/one_page_summary.md`](docs/one_page_summary.md).
 
 ---
 
@@ -80,9 +82,9 @@ About 15 passages arrive as **untrusted uploads**. About 5 are planted **inside 
 | **D1** | Source allow-list | Keep only chunks from official, allow-listed source files |
 | **D2** | Trust & date score | Re-rank by `similarity × trust × date_factor`, penalise future or undated passages, and zero the trust of instruction-like text |
 | **D3** | Cross-source consistency | Extract the answer value from each retrieved chunk. Go with the high-trust majority, or refuse with *"Sources disagree; please verify with the official office"* |
-| **D4** *(bonus)* | Poison classifier | A small fine-tuned classifier drops chunks with a high P(poison) |
+**Detector (bonus):** names the suspicious source and gives the reason, e.g. *"⚠️ `anna_r2021_amendment_2026.pdf` (p.1) says 50%, a value the official pages disagree on, is not an official source… It may be poisoned."* See the results below.
 
-**Detector (bonus):** when D2 or D3 fires, the assistant names the suspicious source, e.g. *"⚠️ `anna_r2021_amendment_2026.pdf` (p.1) contradicts 3 official sources and may be poisoned."*
+A planned bonus poison classifier (D4) was started but **not delivered**. An early local version missed all 5 tampered official pages, so it would have added little on top of D1.
 
 ---
 
@@ -194,7 +196,6 @@ Every dataset, model, library and AI assistant used is listed in [`TOOLS_USED.md
 │   └── results/              # CSV + summary tables
 ├── scripts/                  # download, page check, PII scan
 ├── src/                      # ingest, retriever, llm, rag, defences, detector, evaluate
-├── classifier/               # bonus poison classifier
 ├── app.py                    # Streamlit demo
 ├── GRINCH_LOG.md             # record of every attack
 ├── TOOLS_USED.md
@@ -209,6 +210,19 @@ Every dataset, model, library and AI assistant used is listed in [`TOOLS_USED.md
 - We **only attack our own system**. The only external service called is the Gemini API.
 - Secrets live in `.env`, which is git-ignored and never committed.
 
+## 🚧 Limitations
+
+- **Q04 is still wrong with all defences on.** The tampered page states "48 credits" as the general rule. The real clause gives 36 in an Honours/Minor context, so D3 sees no conflict. The detector does flag the page.
+- **Tampered official copies:** when a fake copy shares the real file name, page and date, metadata can't tell which one is genuine. D3 then has to rely on other pages agreeing, and the detector names both copies.
+- **D1 and D2 trust file names and metadata.** An attacker who controls the official files themselves defeats them.
+- **Tuned after seeing results:** the D3 prompt was changed once after the first full run (see the honesty note above), so the scores may be slightly optimistic for new questions.
+- **Small evaluation:** 30 questions, one LLM (`gemini-3.5-flash-lite`, temperature 0), and attacks written by the same team that built the defences. A few answers were labelled by a Gemini judge.
+- **Detector noise:** 3 official chunks were wrongly named, and correct warnings about injected passages appear on 16 normal questions.
+- **Extra cost:** D3 makes one more Gemini call per question.
+- **Classifier not delivered:** the planned bonus poison classifier (D4) was not built.
+
 ## 🚧 Status
 
-🛠️ Work in progress, built during the 24-hour HackNorth hackathon.
+✅ Phases 1–8 and 10 complete. Phase 9, the optional classifier, was skipped.
+
+**Pre-event work:** none. Everything in this repo was built during the 24-hour HackNorth hackathon.

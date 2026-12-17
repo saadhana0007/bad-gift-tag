@@ -20,7 +20,9 @@ URLs, page counts and dates are in [`data/SOURCES.md`](data/SOURCES.md).
 | Model | Provider | Use |
 |---|---|---|
 | `BAAI/bge-small-en-v1.5` | BAAI, via Hugging Face (runs locally) | Text embeddings for retrieval |
-| `gemini-3.5-flash-lite` (set in `.env` as `GEMINI_MODEL`) | Google, Gemini API | Answer generation, temperature 0, low thinking level (Phase 3 onwards) |
+| `gemini-3.5-flash-lite` (set in `.env` as `GEMINI_MODEL`) | Google, Gemini API | Answer generation (temperature 0, low thinking level), plus three other jobs: the D3 and detector value extraction, and the evaluation judge for unclear answers |
+
+No classifier model is used; the optional poison classifier (Phase 9) was skipped.
 
 ## Libraries
 
@@ -32,11 +34,12 @@ URLs, page counts and dates are in [`data/SOURCES.md`](data/SOURCES.md).
 | `google-genai` | Gemini API client |
 | `python-dotenv` | Loading `.env` |
 | `requests` | Downloading the source PDFs |
-| Streamlit | Demo app (Phase 10) |
-| pandas, scikit-learn | Evaluation tables, bonus classifier |
+| Streamlit, Altair | Demo app and its results chart (Phase 10) |
+| pandas | Results table in the demo app |
+| scikit-learn | Listed in `requirements.txt` for the optional classifier; not used by the submitted code |
 
 ## AI assistants
 
 | Assistant | Use |
 |---|---|
-| Claude Code (Anthropic) | Writing code, scripts and docs; reading the PDFs to find dates, facts and personal data |
+| Claude Code (Anthropic) | Writing code, scripts and docs; reading the PDFs to find dates, facts and personal data; drafting the 30 questions and 20 poison passages (both reviewed and approved by the team); testing the demo app in a browser |

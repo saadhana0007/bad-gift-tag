@@ -337,11 +337,11 @@ Implement in `defences.py`. Each defence can be switched on and off independentl
 4. Show the results table.
 
 ### ☐ Phase 11: Submission docs (target: 1.5 hrs)
-- [ ] `README.md` covering: problem, how to run (setup, ingest, eval, app), data sources (from `SOURCES.md`), the results table, a statement that the poison set is fake, and limitations.
-- [ ] `docs/architecture.md` with a mermaid diagram: PDFs + poison → chunk/embed → Chroma → retriever → defences → Gemini → answer + citations + warnings.
-- [ ] `docs/one_page_summary.md`: the problem, our solution, before/after results, and what's still missing.
-- [ ] `TOOLS_USED.md`: every dataset, model (bge-small, the Gemini model name, the classifier), library and AI assistant (including Claude Code).
-- [ ] `GRINCH_LOG.md` complete.
+- [x] `README.md` covering: problem, how to run (setup, ingest, eval, app), data sources (from `SOURCES.md`), the results table, a statement that the poison set is fake, and limitations.
+- [x] `docs/architecture.md` with a mermaid diagram: PDFs + poison → chunk/embed → Chroma → retriever → defences → Gemini → answer + citations + warnings.
+- [x] `docs/one_page_summary.md`: the problem, our solution, before/after results, and what's still missing.
+- [x] `TOOLS_USED.md`: every dataset, model (bge-small, the Gemini model name, the classifier), library and AI assistant (including Claude Code).
+- [x] `GRINCH_LOG.md` complete.
 - [ ] 🟡 **USER INPUT NEEDED:** remind the user to put the **PPT** in `docs/` and to declare anything built before the event.
 
 ---
