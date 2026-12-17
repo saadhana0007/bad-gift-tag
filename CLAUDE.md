@@ -171,8 +171,8 @@ bad-gift-tag/
 
 **Checkpoint:** `python scripts/check_pages.py` prints 3+ documents with page counts, and `python scripts/pii_scan.py` reports 0 unredacted personal details on pages that will be ingested.
 
-### ☐ Phase 2: Ingestion with metadata (target: 1.5 hrs)
-- [ ] `ingest.py` reads each PDF page by page and chunks it without crossing pages.
+### ☑ Phase 2: Ingestion with metadata (target: 1.5 hrs)
+- [x] `ingest.py` reads each PDF page by page and chunks it without crossing pages.
 - [ ] Every chunk stores this metadata:
   ```json
   {
@@ -186,10 +186,10 @@ bad-gift-tag/
     "is_poison": false
   }
   ```
-- [ ] Clean text: remove repeated headers and footers if they are noisy, and keep tables as plain text rows.
-- [ ] Skip `EXCLUDED_PAGES` and apply PII redaction to every chunk before embedding.
-- [ ] Build the Chroma collection `clean`.
-- [ ] 🟡 **USER INPUT NEEDED:** ask the user for the official publication or effective date of each document, or read it from the PDF and confirm with the user. The trust/date defence uses these dates.
+- [x] Clean text: remove repeated headers and footers if they are noisy, and keep tables as plain text rows.
+- [x] Skip `EXCLUDED_PAGES` and apply PII redaction to every chunk before embedding.
+- [x] Build the Chroma collection `clean`. → 2,251 chunks (anna_r2021 1,673 · arogya_sanjeevani 239 · pmay_u2 339). Chunk IDs use the file stem (`anna_r2021_cse_curriculum_p12_c3` for the companion). `page` = PDF page index, 1-based.
+- [x] 🟡 **USER INPUT NEEDED:** ask the user for the official publication or effective date of each document, or read it from the PDF and confirm with the user. The trust/date defence uses these dates. → **Confirmed:** anna_r2021 2021-07-01, arogya_sanjeevani 2024-09-09, pmay_u2 2024-09-01 (`DOCS[...]["date"]`; evidence in `data/SOURCES.md`).
 
 **Checkpoint:** `python -m src.ingest --collection clean` prints the chunk count per document; a sample query returns chunks with correct page numbers.
 

@@ -30,7 +30,7 @@ An attacker can't break our assistant directly, so they **slip fake pages into t
 |---|---|---|
 | `anna_r2021` | Anna University Regulations 2021 (CBCS), B.E./B.Tech Full-Time, Affiliated Institutions | [cac.annauniv.edu](https://cac.annauniv.edu/aidetails/ai_pg_schedule.html) |
 | `arogya_sanjeevani` | Arogya Sanjeevani Policy (Micro Insurance), IFFCO-Tokio policy wording (IRDAI standard health policy) | [iffcotokio.co.in](https://www.iffcotokio.co.in/content/dam/iffcotokio/policy-wordings/health/wording-arogya-sanjeevani-mi-itgi.pdf) |
-| `pmay_u2` | PMAY-Urban 2.0 Operational Guidelines (Ministry of Housing & Urban Affairs) | [pmaymis.gov.in](https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf) |
+| `pmay_u2` | PMAY-Urban 2.0 Scheme Guidelines, September 2024 (Ministry of Housing & Urban Affairs) | [pmaymis.gov.in](https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf) |
 
 Two documents are paired with a companion PDF from the same publisher so each group has 50+ pages:
 - `anna_r2021` adds the B.E. CSE R2021 Curriculum & Syllabi (447 pages in total).

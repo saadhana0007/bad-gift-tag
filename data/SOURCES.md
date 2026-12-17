@@ -12,10 +12,20 @@ The brief asks for 3+ documents of 50+ pages each. Two of the main documents wer
 | `arogya_sanjeevani` | `arogya_sanjeevani.pdf` | Arogya Sanjeevani Policy (Micro Insurance), IFFCO-Tokio – Policy Wording | 43 | https://www.iffcotokio.co.in/content/dam/iffcotokio/policy-wordings/health/wording-arogya-sanjeevani-mi-itgi.pdf |
 | `arogya_sanjeevani` | `arogya_sanjeevani_prospectus.pdf` | *Companion:* Arogya Sanjeevani Policy (Micro Insurance) – Prospectus / Sales Literature (UIN IFFPMIP23040V012223) | 20 | https://www.iffcotokio.co.in/content/dam/iffcotokio/prospectus/health/prospectus_arogya_sanjeevani_ITGI_Micro.pdf |
 | | | **Group total** | **63** | |
-| `pmay_u2` | `pmay_u2.pdf` | PMAY-Urban 2.0 Operational Guidelines (Ministry of Housing & Urban Affairs) | 112 | https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf |
+| `pmay_u2` | `pmay_u2.pdf` | PMAY-Urban 2.0 Scheme Guidelines, September 2024 (Ministry of Housing & Urban Affairs) | 112 | https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf |
 | | | **Group total** | **112** | |
 
 **Total: 3 documents, 5 PDFs, 622 pages.**
+
+## Official dates
+
+The user confirmed these on 2026-12-17. They are used by the trust/date defence (D2) and stored on every chunk as `date`.
+
+| Doc ID | Date used | Evidence | Certainty |
+|---|---|---|---|
+| `anna_r2021` | **2021-07-01** | Regulations p.1: "applicable to the students admitted… from the academic year 2021-2022 onwards". No publication date is printed, so the day and month are the nominal start of the academic year. | Year certain, day/month estimated |
+| `arogya_sanjeevani` | **2024-09-09** | No date is printed in either PDF. The UIN `IFFPMIP23040V012223` points to a product filed in FY 2022-23. The wording uses the 36-month waiting period for pre-existing diseases and the 60-month moratorium from IRDAI's May 2024 health master circular. The PDF metadata shows both files were last saved on 2024-09-09. | Uncertain; best estimate of this version's date |
+| `pmay_u2` | **2024-09-01** | The cover (pp.1, 3) reads "Scheme Guidelines, September 2024". p.15 says it is "implemented for 5 years from 01.09.2024". | Certain |
 
 ## Personal-data handling
 
@@ -37,5 +47,6 @@ The following are kept:
 
 ## Notes
 
+- **Page numbers in citations are PDF page numbers** (1-based, as shown in a PDF viewer). For the regulations and the policy wording they match the printed "Page X of Y". In `pmay_u2.pdf` the printed numbers start later, e.g. PDF p.17 is printed as page 3.
 - `pmay_u2.pdf` pages 2, 4, 6, 8 and 111 have almost no extractable text (blank or image-only pages).
 - The CSE curriculum is large (411 pages) and is mostly course syllabi. Questions and poison for `anna_r2021` should target the regulations PDF, where the attendance, credit, grading and duration rules live.
