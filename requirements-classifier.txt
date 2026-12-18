@@ -1,0 +1,8 @@
+# Extra libraries for the bonus D4 classifier (Phase 9) only. Not needed for the app.
+# pip install -r requirements.txt -r requirements-classifier.txt
+scikit-learn>=1.4
+adaption>=0.21
+peft>=0.22
+transformers>=5.0
+zstandard>=0.22
+huggingface_hub>=0.24

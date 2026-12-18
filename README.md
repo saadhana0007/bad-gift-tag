@@ -193,7 +193,7 @@ D4 removes some genuine official passages, and it doesn't catch the tampered pag
 ## 🚀 Getting started
 
 ```bash
-# 1. Install
+# 1. Install (add -r requirements-classifier.txt for the bonus D4 classifier)
 pip install -r requirements.txt
 
 # 2. Configure the Gemini API (key from Google AI Studio)

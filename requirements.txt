@@ -1,14 +1,10 @@
 pymupdf>=1.24
 sentence-transformers>=3.0
-chromadb>=0.5
+# pinned: the committed chroma_db/ was built with this version
+chromadb==1.5.9
 google-genai>=1.0
 python-dotenv>=1.0
 streamlit>=1.38
 pandas>=2.0
+altair>=5.0
 requests>=2.31
-scikit-learn>=1.4
-# Phase 9 (Adaption Labs classifier)
-adaption>=0.21
-peft>=0.22
-transformers>=5.0
-zstandard>=0.22

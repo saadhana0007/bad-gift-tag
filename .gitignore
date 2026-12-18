@@ -1,9 +1,11 @@
 # Secrets
 .env
 
-# Generated stores and caches
-chroma_db/
-cache/
+# Generated stores and caches.
+# chroma_db/ and cache/llm_cache.json ARE committed so the hosted demo needs no rebuild
+# and the preset questions answer without new Gemini calls. Only the call log is ignored.
+cache/*
+!cache/llm_cache.json
 
 # Python
 __pycache__/

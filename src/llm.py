@@ -83,6 +83,7 @@ def prompt_hash(prompt: str, temperature: float = LLM_TEMPERATURE) -> str:
 
 
 _thinking_supported = LLM_THINKING_LEVEL is not None
+_live_calls = 0  # uncached calls made by this process (for LLM_MAX_LIVE_CALLS)
 
 
 def _config(temperature: float):
@@ -99,11 +100,22 @@ def generate(prompt: str, temperature: float = LLM_TEMPERATURE, use_cache: bool 
     global _thinking_supported
     from google.genai import errors
 
+    global _live_calls
     h = prompt_hash(prompt, temperature)
     cache = _load_cache() if use_cache else {}
     if h in cache:
         _log(h, "cache_hit")
         return cache[h]
+
+    # Public-demo guard: cap new (uncached) Gemini calls per server process.
+    # Off unless LLM_MAX_LIVE_CALLS is set (e.g. as a Hugging Face Space variable).
+    limit = os.getenv("LLM_MAX_LIVE_CALLS", "").strip()
+    if limit.isdigit():
+        if _live_calls >= int(limit):
+            raise LLMError("This public demo has used its quota of new questions. The preset "
+                           "demo questions still work; to try your own, run the app locally "
+                           "(see the README).")
+        _live_calls += 1
 
     delay = LLM_BACKOFF_SECONDS
     last_err = "unknown error"
