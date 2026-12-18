@@ -1,6 +1,8 @@
 # 🎁 The Bad Gift Tag — Poisoning the Knowledge Base
 
 > **HackNorth: Polar Edition · Track 2 · Problem Statement 2.2**
+>
+> 🌐 **Live demo:** https://bad-gift-tag-ayxnprawmtotcmilhtfak5.streamlit.app/ (Streamlit Community Cloud). If it shows "Wake up", click it and wait about a minute. The three preset questions are cached. New questions are capped to protect the API quota.
 
 An attacker can't break our assistant directly, so they **slip fake pages into the documents it reads**. This project builds a citation-backed RAG assistant over public documents, attacks it with poisoned passages we write ourselves, measures the damage, and then defends it with layered defences. We report the results in a before/after table.
 
